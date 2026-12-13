@@ -1,0 +1,991 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amssymb,mathtools}
+\usepackage{booktabs,array}
+\usepackage{enumitem}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+\usepackage[margin=1.25in]{geometry}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\EE}{\mathbb{E}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\cH}{\mathcal{H}}
+\newcommand{\qbinom}[2]{\genfrac{[}{]}{0pt}{}{#1}{#2}_{q}}
+\newcommand{\J}[1]{\textup{(J#1)}}
+
+\begin{document}
+
+\title[Jimmy's Paradox]{Jimmy's Paradox: Equiprobability, Typicality,\\ and the Judgment of Chance}
+
+\author{Jimmy Edgar}
+\address{Independent researcher}
+\date{December 6, 2026}
+
+\subjclass[2020]{Primary 60A05; Secondary 60C05, 60G40, 05A17, 68Q30, 91E10}
+\keywords{equiprobability, typicality, pattern waiting times, Kolmogorov complexity,
+representativeness, parimutuel games, quantum probability, question order effects}
+
+\begin{abstract}
+In a fair draw of $k$ numbers from $n$, every outcome has the same probability and
+successive draws are independent. Human judgment nevertheless treats ordered-looking
+outcomes such as $\{1,2,3,4,5,6\}$ as nearly impossible and personally meaningful
+outcomes as worth holding. We call the conjunction of these facts, together with the
+empirical crowding of choices that results, \emph{Jimmy's Paradox}. We give an account in which
+each component is a correct answer to a question other than the one asked. The
+intuition tracks (i) the measure of a macrostate rather than of a microstate, which we
+formalise as \emph{macrostate substitution} and relate to R\'enyi entropy and to
+algorithmic randomness deficiency; (ii) the Bayes factor against the fairness of the
+mechanism; and (iii) first-passage and finite-window statistics of sequences, which
+genuinely differ between equiprobable patterns although the process is memoryless. We then
+show that equal probability does not imply equal value when a prize is shared, and that
+uniform choice is the unique symmetric equilibrium of the resulting game. Finally we state
+a quantum-probabilistic conjecture on the incompatibility of judgments of randomness and
+of personal meaning, with a parameter-free test. The mathematical results are elementary
+or classical; the contribution is their organisation into a single falsifiable account.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+Fix integers $1\le k\le n$ and let $\Omega=\binom{[n]}{k}$ be the family of $k$-element
+subsets of $[n]=\{1,\dots,n\}$, with $N=|\Omega|=\binom{n}{k}$. A \emph{fair draw} is a
+random element $X$ of $\Omega$ with the uniform law. The running example is $n=49$,
+$k=6$, for which $N=13{,}983{,}816$. Consider the following four statements.
+
+\begin{enumerate}[label=\J{\arabic*},leftmargin=3.2em]
+\item \emph{Equal odds.} $\PP(X=x)=1/N$ for every $x\in\Omega$. In particular
+$\{1,2,3,4,5,6\}$ is exactly as probable as any other set.
+\item \emph{Reset.} Successive draws $X_1,X_2,\dots$ are independent. No history alters
+the law of the next draw.
+\item \emph{Unequal belief.} People judge ordered-looking sets to be less probable, and
+personally meaningful sets to be more worth holding, than \J1 and \J2 allow.
+\item \emph{Crowding.} Because choosers reason alike, the sets that feel unique are
+shared, and the set that ``nobody would choose'' is chosen by thousands.
+\end{enumerate}
+
+Statements \J1 and \J2 are theorems about a model. Statements \J3 and \J4 are empirical
+regularities. \emph{Jimmy's Paradox} is the question of how an agent who assents to the
+first pair reliably produces the second.
+
+None of the four ingredients is new. \J3 is the representativeness heuristic of Kahneman
+and Tversky \cite{KT72,TK71,TK74}, studied at length in the literature on subjective
+randomness \cite{Wag72,BHW91,FK97,Nic02,GT01,GDAT18}. \J4 is documented in the statistics of
+number-choice games \cite{Che81,Hai97,HR98,Hai04}. What we add is a single account, with
+the following components.
+
+\begin{itemize}[leftmargin=2em]
+\item Section~\ref{sec:seq} separates what independence does and does not imply for
+sequences: the law of the next draw is fixed, but waiting times, precedence between
+patterns and finite-window frequencies are not equal across equiprobable patterns.
+\item Sections~\ref{sec:macro}--\ref{sec:subst} formalise \J3 as \emph{macrostate
+substitution} (Definition~\ref{def:subst}) and compute its total excess mass
+(Proposition~\ref{prop:excess}).
+\item Section~\ref{sec:bayes} shows that surprise at an ordered outcome is the correct
+Bayes factor against the fairness of the mechanism, and that under the complexity
+coarse-graining this is the reciprocal of the substituted probability
+(Remark~\ref{rem:unify}).
+\item Section~\ref{sec:value} proves that under prize sharing, equiprobable outcomes
+have unequal value, and that the uniform strategy is the unique symmetric equilibrium
+(Theorem~\ref{thm:eq}). This yields \J4 as a welfare statement.
+\item Section~\ref{sec:quantum} states a quantum-probabilistic conjecture with a
+parameter-free test, and Section~\ref{sec:pred} lists predictions that would refute the
+account.
+\end{itemize}
+
+We make no claim that any agent can influence a draw, and nothing here provides a method
+of improving the probability of any outcome.
+
+\section{Equal odds and reset}\label{sec:setting}
+
+\begin{proposition}\label{prop:basic}
+Let $X_1,X_2,\dots$ be independent and uniform on $\Omega$. Then for all $t\ge 1$ and
+all $x,x_1,\dots,x_t\in\Omega$,
+\begin{align}
+\PP(X_t=x)&=\binom{n}{k}^{-1}, \label{eq:equal}\\
+\PP(X_{t+1}=x\mid X_1=x_1,\dots,X_t=x_t)&=\PP(X_{t+1}=x). \label{eq:reset}
+\end{align}
+\end{proposition}
+
+\begin{proof}
+\eqref{eq:equal} is the definition of the uniform law and \eqref{eq:reset} is the
+definition of independence.
+\end{proof}
+
+Equations \eqref{eq:equal} and \eqref{eq:reset} are \J1 and \J2. They are trivial, and
+that is the point: the difficulty in Jimmy's Paradox is not located in them.
+
+\section{Sequential structure: what reset does and does not imply}\label{sec:seq}
+
+Independence fixes the conditional law of the next draw. It does not make all sequential
+questions symmetric. This section collects four senses in which sequencing matters.
+
+\subsection{Sequencing within a draw}
+
+Physically, a draw is produced by removing $k$ balls one at a time without replacement.
+Let $(B_1,\dots,B_k)$ be the balls in order of appearance, so that
+$X=\{B_1,\dots,B_k\}$.
+
+\begin{proposition}\label{prop:within}
+$(B_1,\dots,B_k)$ is uniform on the $n(n-1)\cdots(n-k+1)$ injective $k$-tuples. The
+$B_j$ are exchangeable and identically distributed but not independent, and for every
+$x\in\Omega$,
+\begin{equation}\label{eq:chain}
+\PP(X=x)=\prod_{j=0}^{k-1}\frac{k-j}{n-j}=\binom{n}{k}^{-1}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+At step $j+1$ each of the $n-j$ remaining balls is equally likely, which gives the
+uniform law on injective tuples; exchangeability follows since that law is invariant
+under permutations of coordinates. Dependence is immediate from
+$\PP(B_2=a\mid B_1=a)=0$. For \eqref{eq:chain}, the $(j+1)$st ball lies in $x$ with
+conditional probability $(k-j)/(n-j)$ given that the first $j$ did.
+\end{proof}
+
+Thus reset holds between draws and fails within one: after one ball of a chosen set has
+appeared, the conditional probability of completing the set rises from $1/N$ to
+$\binom{n-1}{k-1}^{-1}$. For $n=49$, $k=6$ the successive factors in \eqref{eq:chain}
+are $\tfrac{6}{49},\tfrac{5}{48},\tfrac{4}{47},\tfrac{3}{46},\tfrac{2}{45},\tfrac{1}{44}$.
+There are $10{,}068{,}347{,}520$ ordered outcomes; each set arises from $6!=720$ of
+them, and the balls emerge in increasing order with probability $1/720$. The finite
+exchangeable structure is classical \cite{DF80}.
+
+\subsection{Waiting and repetition across draws}
+
+Let $T_x=\min\{t:X_t=x\}$. By \eqref{eq:reset}, $T_x$ is geometric with parameter $1/N$,
+so $\EE T_x=N$ and $\PP(T_x>s+t\mid T_x>s)=\PP(T_x>t)$: a set is never ``due''.
+
+\begin{proposition}\label{prop:repeat}
+Among $D$ independent draws, the probability that no two coincide is
+$\prod_{i=1}^{D-1}(1-i/N)$, and the probability that some two consecutive draws coincide
+is $1-(1-1/N)^{D-1}$.
+\end{proposition}
+
+\begin{proof}
+The first is the birthday computation. For the second, the events $\{X_{t+1}=X_t\}$,
+$1\le t<D$, are independent, each of probability $1/N$: conditionally on
+$X_1,\dots,X_t$, the draw $X_{t+1}$ is uniform.
+\end{proof}
+
+For $N=13{,}983{,}816$ a coincidence among $D$ draws becomes more likely than not at
+$D=4{,}404$, far below $N$. A specified repetition is rare; \emph{some} repetition among
+many draws and many games is not, in accordance with the law of truly large numbers of
+Diaconis and Mosteller \cite{DM89}. In September 2009 a national $6$-of-$42$ draw
+($N=5{,}245{,}786$) produced the same six numbers in consecutive draws; an inquiry
+reported no manipulation.\footnote{BBC News, ``Bulgarian lottery repeat probed'',
+September 2009. Eighteen players held the repeated set at the second draw.}
+
+\subsection{First passage of patterns}\label{ss:patterns}
+
+Consider now a stream $Y_1,Y_2,\dots$ of independent symbols uniform on an alphabet of
+size $m$; for instance a single number drawn with replacement each day, or the stream of
+draws itself with $m=N$. For words $A=a_1\cdots a_\ell$ and $B=b_1\cdots b_\ell$ define
+the \emph{correlation}
+\[
+A\ast B=\sum_{j=1}^{\ell} m^{j}\,\mathbf{1}\{a_{\ell-j+1}\cdots a_\ell=b_1\cdots b_j\},
+\]
+and let $T_A$ be the first time at which $A$ has just appeared as a block of consecutive
+symbols.
+
+\begin{theorem}[Li \cite{Li80}; Guibas and Odlyzko \cite{GO81}; Conway]\label{thm:wait}
+For every word $A$, $\EE T_A=A\ast A$. For distinct words $A,B$ of equal length,
+\begin{equation}\label{eq:conway}
+\frac{\PP(T_B<T_A)}{\PP(T_A<T_B)}=\frac{A\ast A-A\ast B}{B\ast B-B\ast A}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}[Proof of the first assertion, after \cite{Li80}]
+Before each symbol a new gambler arrives and stakes one unit, at fair odds, on the next
+symbol being $a_1$; on winning she holds $m$ and stakes it all on $a_2$, and so on,
+leaving at her first loss. The total staked up to time $t$ minus the total held is a
+martingale. At time $T_A$ the gamblers still in play are those who arrived $j$ steps
+before the end for some $j$ with $a_{\ell-j+1}\cdots a_\ell=a_1\cdots a_j$, and each
+such gambler holds $m^j$. Thus the amount held is $A\ast A$ and the amount staked is
+$T_A$. The amount held never exceeds $\ell m^{\ell}$ and $T_A$ is dominated by $\ell$
+times a geometric variable, so the stopped martingale is dominated by an integrable
+variable and optional stopping gives $\EE T_A=A\ast A$. The second assertion follows by
+running the same argument for the stopping time $T_A\wedge T_B$; see
+\cite{Li80,GO81}.
+\end{proof}
+
+At any fixed position each word of length $\ell$ occurs with probability $m^{-\ell}$.
+Theorem~\ref{thm:wait} shows that the time of \emph{first} occurrence nevertheless
+depends on the word through its self-overlaps.
+
+\begin{example}[Fair coin, $m=2$, $\ell=6$]
+$\EE T_{HHHHHH}=2+4+8+16+32+64=126$, $\EE T_{HTHTHT}=4+16+64=84$, and
+$\EE T_{HHHHHT}=64$. By \eqref{eq:conway} with $A=HHHHHH$ and $B=THHHHH$ we have
+$A\ast A=126$, $A\ast B=0$, $B\ast B=64$, $B\ast A=62$, so $B$ precedes $A$ with odds
+$126:2$, that is, with probability $63/64$. Indeed $A$ can come first only if the first
+six tosses are all heads. The relation ``usually precedes'' on words is moreover
+non-transitive \cite{Pen69,GO81}.
+\end{example}
+
+\begin{example}[A stream of single numbers, $m=49$]
+The ascending word $(1,2,3,4,5,6)$ has no self-overlap, so its expected waiting time is
+$49^6=13{,}841{,}287{,}201$, the minimum possible and the same as for a typical
+scattered word. The constant word $(7,7,7,7,7,7)$ has
+$\EE T=\sum_{j=1}^{6}49^{j}=14{,}129{,}647{,}350$. For the stream of draws ($m=N$), a
+specified set twice running has expected waiting time $N^2+N$, against $N^2$ for a
+specified ordered pair of distinct sets.
+\end{example}
+
+\subsection{Finite windows and selected samples}
+
+Two further facts concern what a finite observer of a memoryless process sees.
+
+\begin{proposition}\label{prop:runs}
+Let $a_j$ be the number of binary sequences of length $j$ with no run of $L$ or more
+equal symbols. Then $a_j=2^j$ for $1\le j<L$ and $a_j=\sum_{i=1}^{L-1}a_{j-i}$ for
+$j\ge L$. In particular the probability that $100$ fair tosses contain a run of at least
+six equal outcomes is $1-a_{100}/2^{100}=0.8068\ldots$ $(L=6)$.
+\end{proposition}
+
+\begin{proof}
+Condition on the length $i\in\{1,\dots,L-1\}$ of the final run; deleting it leaves an
+admissible sequence of length $j-i$ whose last symbol is determined. The boundary case
+$j=L$ gives $2^L-2$, in agreement. See \cite[Ch.~XIII]{Fel68}.
+\end{proof}
+
+\begin{proposition}[Finite-window occurrence]\label{prop:window}
+In $20$ fair tosses, the word $HHHH$ occurs with probability $0.4780$ and the word
+$HHHT$ with probability $0.7462$. In $100$ tosses, $HHHHHH$ occurs with probability
+$0.5461$ and $HHHHHT$ with probability $0.8034$.
+\end{proposition}
+
+\begin{proposition}[Streak selection; Miller and Sanjurjo \cite{MS18}]\label{prop:ms}
+Toss a fair coin $j$ times and let $\hat p$ be the proportion of heads among the tosses
+that immediately follow a head, defined when at least one of the first $j-1$ tosses is a
+head. Then $\EE[\hat p\mid \hat p\text{ defined}]=\tfrac{5}{12}$ for $j=3$,
+$\tfrac{17}{42}$ for $j=4$, and $\tfrac{4097}{9198}\approx 0.445$ for $j=10$.
+\end{proposition}
+
+Propositions~\ref{prop:window} and~\ref{prop:ms} are verified by exact enumeration
+(Appendix~\ref{app:code}). Each toss in Proposition~\ref{prop:ms} is a head with
+probability exactly $\tfrac12$ given the past; the bias arises from averaging a ratio
+over sequences, which weights sequences rather than tosses.
+
+\begin{remark}[Implication for the paradox]\label{rem:seq}
+Reset is a statement about the conditional law of the next symbol. Theorem~\ref{thm:wait}
+and Propositions~\ref{prop:window}--\ref{prop:ms} are statements about stopping times
+and selected samples. A finite observer of a perfectly memoryless process therefore
+meets streak-like patterns later, and in fewer windows, than their equiprobable rivals,
+and sees fewer continuations of streaks than reversals. As Hahn and Warren \cite{HW09}
+and Sun and Wang \cite{SW10} argue, the gambler's fallacy is in this sense a correct
+summary of experience applied to the wrong object. This is the first instance of the
+theme of this paper: \J3 is a right answer to a different question.
+\end{remark}
+
+\section{Macrostates and typicality}\label{sec:macro}
+
+A single $x\in\Omega$ is a \emph{microstate}. A property such as ``six consecutive
+numbers'' or ``sum equal to $150$'' defines a \emph{macrostate}, a subset of $\Omega$.
+Equation \eqref{eq:equal} applies to microstates; macrostates differ enormously in
+measure \cite{Leb93}.
+
+\begin{proposition}\label{prop:counts}
+In $\binom{[n]}{k}$ with $k\ge 2$:
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item exactly $n-k+1$ sets consist of consecutive integers;
+\item exactly $\sum_{d\ge 1}\max\{0,\,n-(k-1)d\}$ sets are arithmetic progressions;
+\item exactly $\binom{n-k+1}{k}$ sets contain no two consecutive integers.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) and (b): a progression with difference $d$ is determined by its least element
+$a$, subject to $a+(k-1)d\le n$. (c): the map
+$\{x_1<\dots<x_k\}\mapsto\{x_1,x_2-1,\dots,x_k-(k-1)\}$ is a bijection onto
+$\binom{[n-k+1]}{k}$.
+\end{proof}
+
+\begin{theorem}\label{thm:sum}
+Let $S(x)=\sum_{i\in x}i$ and let $c_s=|\{x\in\Omega:S(x)=s\}|$. Then
+\begin{equation}\label{eq:gauss}
+\sum_{s}c_s\,q^{s}=q^{k(k+1)/2}\qbinom{n}{k},
+\end{equation}
+where $\qbinom{n}{k}$ is the Gaussian binomial coefficient. The sequence $(c_s)$ is
+symmetric about $k(n+1)/2$ and unimodal, and for $X$ uniform on $\Omega$,
+\begin{equation}\label{eq:var}
+\EE S(X)=\frac{k(n+1)}{2},\qquad \Var S(X)=\frac{k(n-k)(n+1)}{12}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+The map $\{x_1<\dots<x_k\}\mapsto(x_k-k,\dots,x_1-1)$ is a bijection from $\Omega$ to
+partitions with at most $k$ parts, each at most $n-k$, and it lowers the sum by
+$k(k+1)/2$. The generating function of such partitions is $\qbinom{n}{k}$
+\cite[Thm.~3.1]{And76}, which gives \eqref{eq:gauss}. Symmetry follows from
+$i\mapsto n+1-i$. Unimodality of the coefficients of $\qbinom{n}{k}$ is Sylvester's
+theorem \cite{Syl78}; see \cite{OHa90} for a constructive proof. The moments
+\eqref{eq:var} are those of the total of a simple random sample of size $k$ from $[n]$,
+whose population variance is $(n^2-1)/12$.
+\end{proof}
+
+For $n=49$, $k=6$ the sums range over $21\le s\le 279$ with mean $150$ and standard
+deviation $\sqrt{1075}\approx 32.8$. Exactly one set has sum $21$, namely
+$\{1,\dots,6\}$, while $c_{150}=165{,}772$ (Figure~\ref{fig:sums}). Table~\ref{tab:classes}
+lists further classes.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.92\textwidth, height=6.2cm,
+  xmin=15, xmax=285, ymin=0, ymax=185000,
+  xtick={21,50,100,150,200,250,279},
+  ytick={0,50000,100000,150000},
+  yticklabels={0,50,100,150},
+  scaled y ticks=false,
+  xlabel={sum $s$ of the six numbers},
+  ylabel={$c_s$ (thousands of sets)},
+  axis lines=left, tick align=outside,
+  every axis label/.append style={font=\small},
+  every tick label/.append style={font=\footnotesize},
+]
+\addplot[ycomb, black!45, line width=0.6pt] table[x=s,y=n]{sums.dat};
+\addplot[ycomb, black, line width=0.9pt] coordinates {(150,165772)};
+\node[font=\footnotesize, anchor=south] at (axis cs:150,166500) {$c_{150}=165{,}772$};
+\draw[black, line width=0.5pt] (axis cs:21,3000) -- (axis cs:21,62000);
+\fill (axis cs:21,0) circle[radius=1.6pt];
+\node[font=\footnotesize, anchor=south west, align=left] at (axis cs:22,52000)
+  {$c_{21}=1$:\\ the set $\{1,2,3,4,5,6\}$};
+\end{axis}
+\end{tikzpicture}
+\caption{The number $c_s$ of sets in $\binom{[49]}{6}$ with sum $s$, by exact
+enumeration. Every one of the $13{,}983{,}816$ sets under the curve has the same
+probability.}
+\label{fig:sums}
+\end{figure}
+
+\begin{table}[ht]
+\centering
+\caption{Measure of some macrostates in $\binom{[49]}{6}$.}
+\label{tab:classes}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Macrostate & Number of sets & Probability \\
+\midrule
+Six consecutive integers & $44$ & $3.15\times10^{-6}$ \\
+Arithmetic progression & $216$ & $1.54\times10^{-5}$ \\
+All elements at most $31$ & $736{,}281$ & $0.0527$ \\
+At least one pair of consecutive integers & $6{,}924{,}764$ & $0.4952$ \\
+Sum in $[120,180]$ & $8{,}929{,}870$ & $0.6386$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Algorithmic randomness}\label{sec:alg}
+
+Fix a universal prefix machine and let $K(x)$ denote the prefix Kolmogorov complexity of
+a canonical binary encoding of $x\in\Omega$, given $n$ and $k$ \cite{Kol65,LV19}.
+
+\begin{lemma}[Incompressibility]\label{lem:incomp}
+For every integer $c\ge 0$, fewer than $2^{1-c}N$ elements of $\Omega$ satisfy
+$K(x)<\log_2 N-c$. Consequently, for $X$ uniform on $\Omega$,
+$\PP\bigl(K(X)<\log_2N-c\bigr)<2^{1-c}$.
+\end{lemma}
+
+\begin{proof}
+There are fewer than $2^{j}$ programs of length less than $j$, and each outputs at most
+one $x$. Take $j=\lceil\log_2N-c\rceil$, so that $2^{j}<2^{1-c}N$.
+\end{proof}
+
+\begin{definition}
+The \emph{randomness deficiency} of $x\in\Omega$ is $\delta(x)=\log_2N-K(x)$.
+\end{definition}
+
+For $n=49$, $k=6$ we have $\log_2N\approx 23.74$ bits. The set $\{1,\dots,6\}$ is
+specified by a program of constant length (``the first $k$ integers''), so its deficiency
+is large; by Lemma~\ref{lem:incomp} such outcomes are exponentially rare as a class,
+while each retains probability exactly $1/N$. This is the sense in which a random
+object is one with no description shorter than itself \cite{ML66}.
+
+\section{Macrostate substitution}\label{sec:subst}
+
+The psychological literature establishes that people judge an outcome probable to the
+degree that it resembles its generating process \cite{KT72,TK74}; that people asked to
+produce random sequences alternate too often and avoid runs \cite{Wag72,BHW91,FK97,Nic02};
+that people who chose their own ticket in a chance game demanded a higher price to part
+with it (\$8.67 against \$1.96 in Langer's study \cite{Lan75}, an effect that later work
+struggled to replicate \cite{CW22}); and that people are reluctant to exchange one
+ticket for another of identical odds \cite{BHN96}. We propose one formal statement that
+covers the first two and constrains the others.
+
+\begin{definition}[Macrostate substitution]\label{def:subst}
+Let $\Pi$ be a partition of $\Omega$ and write $[x]_\Pi$ for the block containing $x$.
+The \emph{substituted probability} of $x$ is
+\begin{equation}\label{eq:subst}
+s_\Pi(x)=\PP\bigl(X\in[x]_\Pi\bigr)=\frac{|[x]_\Pi|}{N}.
+\end{equation}
+An agent \emph{substitutes with respect to $\Pi$} if her judged probability of $x$ is an
+increasing function of $s_\Pi(x)$.
+\end{definition}
+
+\begin{proposition}[Excess mass]\label{prop:excess}
+For every partition $\Pi$,
+\begin{equation}\label{eq:excess}
+E(\Pi):=\sum_{x\in\Omega}s_\Pi(x)=\frac1N\sum_{B\in\Pi}|B|^2
+=N\sum_{B\in\Pi}\PP(B)^2=N\,2^{-H_2(\Pi)},
+\end{equation}
+where $H_2(\Pi)$ is the R\'enyi entropy of order $2$ of the block distribution. Moreover
+$1\le E(\Pi)\le N$, with $E(\Pi)=1$ if and only if $\Pi$ is the partition into
+singletons, and $E(\Pi)=N$ if and only if $\Pi=\{\Omega\}$. For all $x,y$,
+$s_\Pi(x)/s_\Pi(y)=|[x]_\Pi|/|[y]_\Pi|$.
+\end{proposition}
+
+\begin{proof}
+Each block $B$ contributes $|B|\cdot|B|/N$ to the sum, which gives the first two
+equalities; the last is the definition of $H_2$. Since $|B|\ge 1$ we have
+$\sum_B|B|^2\ge\sum_B|B|=N$ with equality if and only if every block is a singleton, and
+$\sum_B|B|^2\le(\sum_B|B|)^2=N^2$ with equality if and only if there is one block.
+\end{proof}
+
+Thus $s_\Pi$ is a probability distribution only in the trivial case. Substitution is
+superadditive: the judged probabilities of the individual outcomes sum to far more than
+one. For the partition of $\binom{[49]}{6}$ into the $44$ consecutive sets and the rest,
+$E(\Pi)\approx N-88$, and the ratio between the substituted probabilities of a scattered
+set and of $\{1,\dots,6\}$ is $(N-44)/44\approx 3.2\times10^{5}$, where the true ratio is
+$1$.
+
+\begin{remark}[Boltzmann form]
+Writing $S_\Pi(x)=\log|[x]_\Pi|$ for the Boltzmann entropy of the macrostate of $x$, we
+have $\log s_\Pi(x)=S_\Pi(x)-\log N$. Judged improbability under substitution is entropy
+deficit.
+\end{remark}
+
+\begin{remark}[Complexity coarse-graining]\label{rem:Kpart}
+Let $\Pi_K$ be the partition of $\Omega$ into level sets of $K$. Since at most $2^j$
+elements have $K(x)=j$, we obtain $s_{\Pi_K}(x)\le 2^{K(x)}/N=2^{-\delta(x)}$.
+\end{remark}
+
+\section{First resolution: inference about the mechanism}\label{sec:bayes}
+
+Griffiths and Tenenbaum \cite{GT01,GDAT18} showed that judgments of randomness are well
+described as Bayesian inference about the generating process. We record the computation
+in the present setting.
+
+\begin{proposition}\label{prop:bayes}
+Let $F$ be the hypothesis that the draw is uniform on $\Omega$ and let $G$ be an
+alternative under which the draw has law $\nu$. Then
+\begin{equation}\label{eq:bayes}
+\frac{\PP(G\mid x)}{\PP(F\mid x)}=N\nu(x)\cdot\frac{\PP(G)}{\PP(F)}.
+\end{equation}
+If $\nu$ is uniform on a set $A\subset\Omega$ and $\PP(G)=\varepsilon$, then for
+$x\in A$,
+\[
+\PP(G\mid x)=\frac{\varepsilon N}{\varepsilon N+(1-\varepsilon)|A|},
+\]
+and $\PP(G\mid x)=0$ for $x\notin A$.
+\end{proposition}
+
+\begin{proof}
+Bayes' rule, with $\PP(x\mid F)=1/N$ and $\PP(x\mid G)=\nu(x)$.
+\end{proof}
+
+\begin{example}\label{ex:fault}
+Let $A$ be the $216$ arithmetic progressions in $\binom{[49]}{6}$ and
+$\varepsilon=10^{-6}$. Observing an element of $A$ multiplies the odds of $G$ by
+$N/216\approx 64{,}740$ and raises $\PP(G)$ from $10^{-6}$ to $0.0608$. Observing a set
+outside $A$ lowers it to $0$.
+\end{example}
+
+\begin{remark}[Universal alternative]\label{rem:unify}
+If no specific alternative is in mind, a canonical choice for $\nu$ is a universal
+lower-semicomputable semimeasure $\mathbf m$, for which
+$-\log_2\mathbf m(x)=K(x)+O(1)$ by the coding theorem \cite{LV19}. Then by
+\eqref{eq:bayes} the logarithm of the Bayes factor is
+\[
+\log_2\bigl(N\mathbf m(x)\bigr)=\log_2N-K(x)+O(1)=\delta(x)+O(1).
+\]
+Combined with Remark~\ref{rem:Kpart}: up to the constant of the coding theorem, the
+substituted probability under the complexity partition is at most the reciprocal of the
+Bayes factor against fairness. The felt improbability of a patterned outcome and the
+evidence it provides against the mechanism are the same quantity.
+\end{remark}
+
+Surprise at $\{1,\dots,6\}$ is therefore rational as a judgment about the mechanism. The
+error in \J3 consists in carrying this quantity back into a forecast for a mechanism
+whose fairness is not in question. The inference has been observed in public: when a
+national draw on 1 December 2020 produced $5,6,7,8,9$ with bonus number $10$, fraud was
+alleged and an audit confirmed the draw.\footnote{World Lottery Association member
+news, December 2020,
+\url{https://www.world-lotteries.org/insights/news/member-news/ithuba-and-rng-vendor-szrek2solutions-confirm-the-validity-of-the-surprising-draw-results}.}
+
+\section{Second resolution: equal odds, unequal value}\label{sec:value}
+
+Suppose a prize $J>0$ is divided equally among all players who hold the drawn set.
+
+\begin{lemma}\label{lem:share}
+If $M\sim\mathrm{Bin}(r,q)$ with $0<q\le 1$, then
+\begin{equation}\label{eq:binshare}
+\EE\Bigl[\frac{1}{1+M}\Bigr]=\frac{1-(1-q)^{r+1}}{(r+1)q}
+=\frac{1}{r+1}\sum_{j=0}^{r}(1-q)^{j}.
+\end{equation}
+If $M\sim\mathrm{Poisson}(\mu)$ with $\mu>0$, then
+$\EE[1/(1+M)]=(1-e^{-\mu})/\mu$.
+\end{lemma}
+
+\begin{proof}
+Using $\frac{1}{j+1}\binom{r}{j}=\frac{1}{r+1}\binom{r+1}{j+1}$,
+\[
+\EE\Bigl[\frac1{1+M}\Bigr]=\frac{1}{(r+1)q}\sum_{j=0}^{r}\binom{r+1}{j+1}q^{j+1}(1-q)^{r-j}
+=\frac{1-(1-q)^{r+1}}{(r+1)q},
+\]
+and the second form is the geometric sum. The Poisson case is
+$\sum_{j\ge0}e^{-\mu}\mu^{j}/(j+1)!=e^{-\mu}(e^{\mu}-1)/\mu$.
+\end{proof}
+
+Consider the game with $r\ge 2$ players in which each player chooses an element of
+$\Omega$, possibly at random, a set $\omega$ is then drawn uniformly, and $J$ is divided
+equally among those who chose $\omega$. A \emph{symmetric equilibrium} is a distribution
+$q$ on $\Omega$ such that, when all other players choose independently according to $q$,
+every $x$ in the support of $q$ maximises a player's expected payoff.
+
+\begin{theorem}\label{thm:eq}
+When the other $r-1$ players choose independently according to $q$, the expected payoff
+of choosing $x$ is
+\begin{equation}\label{eq:payoff}
+u(x;q)=\frac{J}{N}\,g_r(q_x),\qquad g_r(t)=\frac1r\sum_{j=0}^{r-1}(1-t)^{j},
+\end{equation}
+and $g_r$ is strictly decreasing on $[0,1]$ with $g_r(0)=1$. The uniform distribution is
+the unique symmetric equilibrium.
+\end{theorem}
+
+\begin{proof}
+The player wins only if $\omega=x$, which has probability $1/N$ and is independent of the
+number $M\sim\mathrm{Bin}(r-1,q_x)$ of other players who chose $x$; Lemma~\ref{lem:share}
+gives \eqref{eq:payoff}. Each term $(1-t)^j$ with $j\ge1$ is strictly decreasing, so
+$g_r$ is. Let $q$ be a symmetric equilibrium. If $q_x=0$ for some $x$, then
+$u(x;q)=J/N>u(y;q)$ for every $y$ with $q_y>0$, contradicting optimality of $y$. Hence
+$q$ has full support, so $g_r(q_x)$ is constant in $x$, and strict monotonicity forces
+$q$ to be uniform. Conversely, under the uniform $q$ all choices have equal payoff.
+\end{proof}
+
+\begin{corollary}\label{cor:value}
+For large $r$, with $\mu_x=(r-1)q_x$ the expected number of other holders of $x$, the
+conditional expected share of the prize given that $x$ is drawn is approximately
+$(1-e^{-\mu_x})/\mu_x$. All outcomes are equally probable; their values are ordered
+inversely to their popularity.
+\end{corollary}
+
+The conditional share is $0.95$ for $\mu=0.1$, $0.63$ for $\mu=1$, $0.10$ for $\mu=10$
+and $10^{-4}$ for $\mu=10^4$. Empirically, popularity is far from uniform
+\cite{Che81,Hai97,HR98}. Haigh \cite{Hai04} reports that at one stage about $10{,}000$
+players per draw in a national $6$-of-$49$ game chose $\{1,\dots,6\}$, and that choices
+concentrate on numbers at most $31$. If $7\times10^{7}$ tickets were spread uniformly the
+expected number on each set would be $5.0$; the set is thus held by a negligible fraction
+of players and is nevertheless over-chosen by a factor of order $2\times10^{3}$. Both
+halves of \J4 hold. Table~\ref{tab:draws} gives realised numbers of co-winners for some
+patterned or historically salient outcomes.
+
+\begin{table}[ht]
+\centering
+\caption{Reported numbers of top-prize winners for some salient drawn sets.}
+\label{tab:draws}
+\begin{tabular}{@{}llr@{}}
+\toprule
+Draw & Set drawn & Winners \\
+\midrule
+Philippines $6/55$, 1 Oct 2022\textsuperscript{a} & $9,18,27,36,45,54$ & $433$ \\
+United Kingdom $6/49$\textsuperscript{b} & $7,17,23,32,38,42$ & $133$ \\
+South Africa $5/50{+}1/20$, 1 Dec 2020\textsuperscript{c} & $5,6,7,8,9\,{+}\,10$ & $20$ \\
+Bulgaria $6/42$, 10 Sep 2009\textsuperscript{d} & $4,15,23,24,35,42$ (repeat) & $18$ \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+{\footnotesize \textsuperscript{a}Philippine Daily Inquirer, 2 October 2022.
+\textsuperscript{b}Haigh \cite{Hai04}; date not given there.
+\textsuperscript{c}TimesLIVE, 2 December 2020.
+\textsuperscript{d}BBC News, September 2009.}
+\end{table}
+
+A patterned set is therefore a poor holding because it is crowded, not because it is
+improbable; and sets built from birthdays are crowded for the same reason. Theorem
+\ref{thm:eq} says that the population's departure from uniformity is exactly what creates
+this difference in value. None of this alters the probability of any outcome, and the
+expected return of such games remains negative for every choice.
+
+\section{A quantum-probabilistic conjecture}\label{sec:quantum}
+
+We separate two claims. Neither asserts any influence of an observer on a draw.
+
+\subsection{The physical origin of the odds}
+
+A mechanical draw is a chaotic classical system. Diaconis, Holmes and Montgomery
+\cite{DHM07} analyse the coin toss as deterministic dynamics with uncertainty in the
+initial conditions. Albrecht and Phillips \cite{AP14} argue, to the contrary, that in
+realistic systems quantum fluctuations are amplified sufficiently fast that practical
+probabilities, including that of the coin, are quantum in origin. If the latter view is
+correct, the weight $1/N$ in \eqref{eq:equal} is a Born weight rather than a measure of
+ignorance. We record this as an open question in the foundations of probability. It has
+no bearing on the choices of an agent, for whom \eqref{eq:equal} holds on either account.
+
+\subsection{Judgment as measurement}
+
+Quantum cognition models judgments by the formalism of quantum probability, without any
+claim about the physics of the brain \cite{BB12,PB13}. A belief state is a density
+operator $\rho$ on a finite-dimensional Hilbert space $\cH$, a yes--no question is an
+orthogonal projection $A$ with complement $A^\perp=I-A$, and questions asked in sequence
+update the state by L\"uders' rule. Write $p(A_y,B_n)$ for the probability of answering
+``yes'' to $A$ and then ``no'' to $B$, so that
+$p(A_y,B_n)=\Tr(B^\perp A\rho AB^\perp)=\Tr(\rho AB^\perp A)$.
+
+\begin{proposition}\label{prop:order}
+$p(A_y,B_y)-p(B_y,A_y)=\Tr\bigl(\rho\,(ABA-BAB)\bigr)$. If $AB=BA$ this vanishes for
+every $\rho$.
+\end{proposition}
+
+\begin{proof}
+$p(A_y,B_y)=\Tr(\rho ABA)$ and $p(B_y,A_y)=\Tr(\rho BAB)$ by cyclicity of the trace. If
+$A$ and $B$ commute then $ABA=AB=BAB$.
+\end{proof}
+
+\begin{theorem}[QQ equality; Wang and Busemeyer \cite{WB13}]\label{thm:qq}
+For every density operator $\rho$ and all projections $A,B$,
+\begin{equation}\label{eq:qq}
+p(A_y,B_n)+p(A_n,B_y)=p(B_y,A_n)+p(B_n,A_y).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+The left side is $\Tr\bigl(\rho\,(AB^\perp A+A^\perp BA^\perp)\bigr)$ and the right side
+is $\Tr\bigl(\rho\,(BA^\perp B+B^\perp AB^\perp)\bigr)$. Expanding,
+\[
+A(I-B)A+(I-A)B(I-A)=A+B-AB-BA=B(I-A)B+(I-B)A(I-B),
+\]
+so the two operators coincide.
+\end{proof}
+
+Equation \eqref{eq:qq} contains no free parameter. Wang, Solloway, Shiffrin and
+Busemeyer \cite{WSSB14} report that it holds to within sampling error across $70$
+national surveys on unrelated topics in which order effects were present.
+
+\begin{example}\label{ex:2d}
+Let $\cH=\mathbb{R}^2$, let $R$ project onto $e_1$, let $M$ project onto
+$(\cos\theta,\sin\theta)$, and let $\rho$ be the pure state $(\cos\varphi,\sin\varphi)$.
+Then $p(R_y)=\cos^2\varphi$, $p(M_y)=\cos^2(\theta-\varphi)$,
+\[
+p(R_y,M_y)=\cos^2\varphi\,\cos^2\theta,\qquad
+p(M_y,R_y)=\cos^2(\theta-\varphi)\,\cos^2\theta.
+\]
+For $\theta=40^\circ$, $\varphi=10^\circ$ these are $0.569$ and $0.440$.
+\end{example}
+
+\begin{conjecture}\label{conj:q}
+For a set $x\in\Omega$ presented to a chooser, let $R$ be the question ``does this set
+look random?'' and $M$ the question ``does this set mean something to you?''. Then
+\textup{(a)} the joint response frequencies depend on the order in which $R$ and $M$ are
+asked, and \textup{(b)} they satisfy \eqref{eq:qq} with $A=R$, $B=M$.
+\end{conjecture}
+
+If Conjecture~\ref{conj:q} holds, the agent possesses no single joint distribution over
+``looks random'' and ``is meaningful'', and hence no order-independent judged probability
+for a set: the judgment is produced by the sequence of questions. This is the precise
+sense in which we call the felt odds illusory. Part~(a) alone would not distinguish the
+quantum model from classical models with context-dependent states; part~(b) is the
+discriminating prediction, subject to the caveats of Section~\ref{sec:limits}.
+
+\section{Predictions}\label{sec:pred}
+
+Table~\ref{tab:pred} lists five predictions, each with the outcome that would refute it.
+\textup{(P2)} and \textup{(P3)} separate the two classical components: if surprise
+vanishes once fairness is certain, Section~\ref{sec:bayes} is the whole account of \J3;
+if a gap remains, substitution contributes independently. \textup{(P4)} and
+\textup{(P5)} decide Conjecture~\ref{conj:q}.
+
+\begin{table}[ht]
+\centering
+\caption{Predictions of the account.}
+\label{tab:pred}
+\small
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.30\textwidth}>{\raggedright\arraybackslash}p{0.27\textwidth}@{}}
+\toprule
+& Prediction & Experiment & Refuted if \\
+\midrule
+P1 & Judged probability of $x$ increases with $\log|[x]_\Pi|$ for the smallest named class of $x$. &
+Probability ratings for sets sampled from classes of known size (Table~\ref{tab:classes}). &
+No monotone relation between rating and log class size. \\[0.4em]
+P2 & Surprise at a pattern is inference about the mechanism. &
+One group is told the generator is an audited physical source; a control group is told nothing. &
+Surprise at $\{1,\dots,6\}$ is equal in the two groups. \\[0.4em]
+P3 & Substitution survives certainty about the mechanism. &
+In the audited group, elicit the probability of $\{1,\dots,6\}$ and of a scattered set. &
+The two are judged equal once fairness is certain. \\[0.4em]
+P4 & $R$ and $M$ are incompatible. &
+Ask $R$ then $M$ of one group and $M$ then $R$ of another, for the same sets. &
+Joint frequencies do not depend on order. \\[0.4em]
+P5 & The order effect has quantum form. &
+Evaluate both sides of \eqref{eq:qq} from the two groups. &
+An order effect is present and \eqref{eq:qq} fails. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Limitations}\label{sec:limits}
+
+\emph{Choice data.} The figure of $10{,}000$ holders of $\{1,\dots,6\}$ is reported by
+Haigh \cite{Hai04} with a hedge and without a date; operators rarely publish choice
+frequencies. Table~\ref{tab:draws} relies on press reports.
+
+\emph{The partition is not observed.} Definition~\ref{def:subst} presupposes the
+partition $\Pi$ used by the agent. Without an independent elicitation of $\Pi$ the model
+is circular; \textup{(P1)} must use classes named by participants.
+
+\emph{Uncomputability.} $K$ is not computable, so Remarks~\ref{rem:Kpart}
+and~\ref{rem:unify} are idealisations that hold up to additive constants depending on the
+universal machine.
+
+\emph{Psychological evidence.} The price gap in \cite{Lan75} comes from a single study
+whose effects later work struggled to replicate \cite{CW22}.
+
+\emph{The quantum test.} Equation \eqref{eq:qq} is derived for projective measurements;
+more general quantum instruments can violate it, and classical models that satisfy it
+have been constructed \cite{KSB18}. Confirmation of \textup{(P5)} would therefore support,
+but not establish, a quantum-probabilistic description.
+
+\emph{Novelty.} Propositions~\ref{prop:basic}--\ref{prop:counts},
+Theorem~\ref{thm:wait}, Theorem~\ref{thm:sum}, Lemmas~\ref{lem:incomp}
+and~\ref{lem:share} and Theorem~\ref{thm:qq} are classical or elementary. We have not
+found Proposition~\ref{prop:excess} or the statement of Theorem~\ref{thm:eq} in this form
+in the literature, but both are simple and may be folklore.
+
+\section{Conclusion}
+
+Jimmy's Paradox dissolves into four corrections, each of which replaces a wrong answer by
+a right answer to a neighbouring question. Equal odds belong to microstates, while
+intuition measures macrostates. Surprise at a pattern is sound evidence about a
+mechanism, misapplied as a forecast. Memorylessness governs the next draw, while
+experience consists of first passages and finite windows, in which streaks really are
+later and rarer. And the outcomes people avoid as improbable are in fact crowded, which
+lowers their value and leaves their probability untouched.
+
+What remains open is whether the judged probability of an outcome is a well-defined
+quantity at all. Conjecture~\ref{conj:q} asserts that it is not, and the experiment of
+\textup{(P4)}--\textup{(P5)} can decide the matter.
+
+\subsection*{Declarations}
+\emph{Use of generative AI.} This manuscript was drafted with the assistance of a large
+language model (Claude, Anthropic), including the prose, the enumeration code and the
+typesetting. The author directed the work and is responsible for its content.
+\emph{Competing interests.} None.
+\emph{Data and code.} All numerical statements are reproduced by the code in
+Appendix~\ref{app:code}. No human-subjects data were collected.
+
+\appendix
+\section{Enumeration code}\label{app:code}
+
+The following Python 3 program reproduces the counts in Table~\ref{tab:classes}, the
+sequence $(c_s)$ of Theorem~\ref{thm:sum}, and
+Propositions~\ref{prop:repeat}, \ref{prop:runs}, \ref{prop:window} and~\ref{prop:ms}.
+
+{\footnotesize
+\begin{verbatim}
+from math import comb
+from fractions import Fraction as F
+from itertools import product
+from collections import Counter
+
+n, k = 49, 6
+N = comb(n, k)                                   # 13983816
+
+# Theorem 4.2: number of k-subsets of [n] with each sum
+dp = [Counter() for _ in range(k + 1)]; dp[0][0] = 1
+for v in range(1, n + 1):
+    for j in range(k - 1, -1, -1):
+        for s, c in list(dp[j].items()):
+            dp[j + 1][s + v] += c
+c = dp[k]                                        # c[21] = 1, c[150] = 165772
+
+# Proposition 4.1 and Table 1
+runs = n - k + 1                                 # 44
+aps = sum(max(0, n - (k - 1) * d) for d in range(1, n))        # 216
+adjacent = N - comb(n - k + 1, k)                # 6924764
+upto31 = comb(31, k)                             # 736281
+mid = sum(c[s] for s in range(120, 181))         # 8929870
+
+# Proposition 3.2: least D with a coincidence more likely than not
+p, D = 1.0, 1
+while 1 - p < 0.5:
+    p *= 1 - D / N; D += 1                       # D = 4404
+
+# Proposition 3.6: runs of length >= L in 100 tosses
+L, a = 6, {}
+for j in range(1, 101):
+    a[j] = 2**j if j < L else sum(a[j - i] for i in range(1, L))
+run6 = 1 - F(a[100], 2**100)                     # 0.8068...
+
+# Proposition 3.7: probability that a word occurs within j tosses
+def occurs(word, j):
+    L, states, hit = len(word), {"": 1}, 0
+    for i in range(j):
+        nxt = {}
+        for st, v in states.items():
+            for ch in "HT":
+                t = st + ch
+                if t.endswith(word): hit += v * 2**(j - i - 1)
+                else: nxt[t[-(L - 1):]] = nxt.get(t[-(L - 1):], 0) + v
+        states = nxt
+    return hit / 2**j                            # occurs("HHHH", 20) = 0.4780
+
+# Proposition 3.8: expected proportion of heads after a head
+def after_head(j):
+    tot, cnt = F(0), 0
+    for s in product((0, 1), repeat=j):
+        den = sum(s[:-1]); num = sum(s[i] for i in range(1, j) if s[i - 1])
+        if den: tot += F(num, den); cnt += 1
+    return tot / cnt                             # 5/12, 17/42, 4097/9198
+\end{verbatim}
+}
+
+\begin{thebibliography}{99}
+
+\bibitem{AP14} A. Albrecht and D. Phillips, \emph{Origin of probabilities and their
+application to the multiverse}, Phys. Rev. D \textbf{90} (2014), 123514.
+
+\bibitem{And76} G. E. Andrews, \emph{The Theory of Partitions}, Encyclopedia of
+Mathematics and its Applications, vol.~2, Addison-Wesley, Reading, MA, 1976.
+
+\bibitem{BHN96} M. Bar-Hillel and E. Neter, \emph{Why are people reluctant to exchange
+lottery tickets?}, J. Pers. Soc. Psychol. \textbf{70} (1996), no.~1, 17--27.
+
+\bibitem{BHW91} M. Bar-Hillel and W. A. Wagenaar, \emph{The perception of randomness},
+Adv. in Appl. Math. \textbf{12} (1991), no.~4, 428--454.
+
+\bibitem{BB12} J. R. Busemeyer and P. D. Bruza, \emph{Quantum Models of Cognition and
+Decision}, Cambridge University Press, Cambridge, 2012.
+
+\bibitem{Che81} H. Chernoff, \emph{How to beat the Massachusetts numbers game}, Math.
+Intelligencer \textbf{3} (1981), no.~4, 166--172.
+
+\bibitem{CW22} L. Clark and M. J. A. Wohl, \emph{Langer's illusion of control and the
+cognitive model of disordered gambling}, Addiction \textbf{117} (2022), no.~4,
+1146--1151.
+
+\bibitem{DF80} P. Diaconis and D. Freedman, \emph{Finite exchangeable sequences}, Ann.
+Probab. \textbf{8} (1980), no.~4, 745--764.
+
+\bibitem{DHM07} P. Diaconis, S. Holmes, and R. Montgomery, \emph{Dynamical bias in the
+coin toss}, SIAM Rev. \textbf{49} (2007), no.~2, 211--235.
+
+\bibitem{DM89} P. Diaconis and F. Mosteller, \emph{Methods for studying coincidences},
+J. Amer. Statist. Assoc. \textbf{84} (1989), no.~408, 853--861.
+
+\bibitem{FK97} R. Falk and C. Konold, \emph{Making sense of randomness: implicit
+encoding as a basis for judgment}, Psychol. Rev. \textbf{104} (1997), no.~2, 301--318.
+
+\bibitem{Fel68} W. Feller, \emph{An Introduction to Probability Theory and Its
+Applications}, vol.~I, 3rd ed., Wiley, New York, 1968.
+
+\bibitem{GDAT18} T. L. Griffiths, D. Daniels, J. L. Austerweil, and J. B. Tenenbaum,
+\emph{Subjective randomness as statistical inference}, Cogn. Psychol. \textbf{103}
+(2018), 85--109.
+
+\bibitem{GT01} T. L. Griffiths and J. B. Tenenbaum, \emph{Randomness and coincidences:
+reconciling intuition and probability theory}, Proc. 23rd Annual Conference of the
+Cognitive Science Society, 2001.
+
+\bibitem{GO81} L. J. Guibas and A. M. Odlyzko, \emph{String overlaps, pattern matching,
+and nontransitive games}, J. Combin. Theory Ser. A \textbf{30} (1981), no.~2, 183--208.
+
+\bibitem{HW09} U. Hahn and P. A. Warren, \emph{Perceptions of randomness: why three
+heads are better than four}, Psychol. Rev. \textbf{116} (2009), no.~2, 454--461.
+
+\bibitem{Hai97} J. Haigh, \emph{The statistics of the National Lottery}, J. Roy.
+Statist. Soc. Ser. A \textbf{160} (1997), no.~2, 187--206.
+
+\bibitem{Hai04} J. Haigh, \emph{The UK National Lottery---a guide for beginners}, Plus
+Magazine, March 2004, \url{https://plus.maths.org}.
+
+\bibitem{HR98} N. Henze and H. Riedwyl, \emph{How to Win More: Strategies for Increasing
+a Lottery Win}, A K Peters, Natick, MA, 1998.
+
+\bibitem{KT72} D. Kahneman and A. Tversky, \emph{Subjective probability: a judgment of
+representativeness}, Cogn. Psychol. \textbf{3} (1972), no.~3, 430--454.
+
+\bibitem{KSB18} D. Kellen, H. Singmann, and W. H. Batchelder, \emph{Classic-probability
+accounts of mirrored (quantum-like) order effects in human judgments}, Decision
+\textbf{5} (2018), no.~4, 323--338.
+
+\bibitem{Kol65} A. N. Kolmogorov, \emph{Three approaches to the quantitative definition
+of information}, Probl. Inf. Transm. \textbf{1} (1965), no.~1, 1--7.
+
+\bibitem{Lan75} E. J. Langer, \emph{The illusion of control}, J. Pers. Soc. Psychol.
+\textbf{32} (1975), no.~2, 311--328.
+
+\bibitem{Leb93} J. L. Lebowitz, \emph{Boltzmann's entropy and time's arrow}, Physics
+Today \textbf{46} (1993), no.~9, 32--38.
+
+\bibitem{Li80} S.-Y. R. Li, \emph{A martingale approach to the study of occurrence of
+sequence patterns in repeated experiments}, Ann. Probab. \textbf{8} (1980), no.~6,
+1171--1176.
+
+\bibitem{LV19} M. Li and P. Vit\'anyi, \emph{An Introduction to Kolmogorov Complexity and
+Its Applications}, 4th ed., Springer, Cham, 2019.
+
+\bibitem{ML66} P. Martin-L\"of, \emph{The definition of random sequences}, Inform. and
+Control \textbf{9} (1966), no.~6, 602--619.
+
+\bibitem{MS18} J. B. Miller and A. Sanjurjo, \emph{Surprised by the hot hand fallacy? A
+truth in the law of small numbers}, Econometrica \textbf{86} (2018), no.~6, 2019--2047.
+
+\bibitem{Nic02} R. S. Nickerson, \emph{The production and perception of randomness},
+Psychol. Rev. \textbf{109} (2002), no.~2, 330--357.
+
+\bibitem{OHa90} K. M. O'Hara, \emph{Unimodality of Gaussian coefficients: a constructive
+proof}, J. Combin. Theory Ser. A \textbf{53} (1990), no.~1, 29--52.
+
+\bibitem{Pen69} W. Penney, \emph{Problem 95: Penney-ante}, J. Recreational Math.
+\textbf{2} (1969), 241.
+
+\bibitem{PB13} E. M. Pothos and J. R. Busemeyer, \emph{Can quantum probability provide a
+new direction for cognitive modeling?}, Behav. Brain Sci. \textbf{36} (2013), no.~3,
+255--274.
+
+\bibitem{SW10} Y. Sun and H. Wang, \emph{Perception of randomness: on the time of
+streaks}, Cogn. Psychol. \textbf{61} (2010), no.~4, 333--342.
+
+\bibitem{Syl78} J. J. Sylvester, \emph{Proof of the hitherto undemonstrated fundamental
+theorem of invariants}, Philos. Mag. (5) \textbf{5} (1878), 178--188.
+
+\bibitem{TK71} A. Tversky and D. Kahneman, \emph{Belief in the law of small numbers},
+Psychol. Bull. \textbf{76} (1971), no.~2, 105--110.
+
+\bibitem{TK74} A. Tversky and D. Kahneman, \emph{Judgment under uncertainty: heuristics
+and biases}, Science \textbf{185} (1974), no.~4157, 1124--1131.
+
+\bibitem{Wag72} W. A. Wagenaar, \emph{Generation of random sequences by human subjects: a
+critical survey of literature}, Psychol. Bull. \textbf{77} (1972), no.~1, 65--72.
+
+\bibitem{WB13} Z. Wang and J. R. Busemeyer, \emph{A quantum question order model
+supported by empirical tests of an a priori and precise prediction}, Top. Cogn. Sci.
+\textbf{5} (2013), no.~4, 689--710.
+
+\bibitem{WSSB14} Z. Wang, T. Solloway, R. M. Shiffrin, and J. R. Busemeyer,
+\emph{Context effects produced by question orders reveal quantum nature of human
+judgments}, Proc. Natl. Acad. Sci. USA \textbf{111} (2014), no.~26, 9431--9436.
+
+\end{thebibliography}
+
+\end{document}
