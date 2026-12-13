@@ -1,7 +1,10 @@
-# Why nobody picks 1, 2, 3, 4, 5, 6
+# Jimmy's Paradox
 
-**Jimmy's Paradox: Equiprobability, Typicality, and the Judgment of Chance**
+### Equiprobability, Typicality, and the Judgment of Chance
+
 Jimmy Edgar · December 2026 · **[Read the paper (PDF)](jimmys-paradox.pdf)**
+
+*Why nobody picks 1, 2, 3, 4, 5, 6.*
 
 ## The idea in plain terms
 
